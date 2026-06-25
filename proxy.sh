@@ -9,7 +9,7 @@ CLIENT_FILE="/root/xray-xhttp-reality-client.json"
 
 PORT=""
 SERVER_ADDRESS=""
-REALITY_TARGET="www.microsoft.com:443"
+REALITY_TARGET="www.apple.com:443"
 REALITY_SNI=""
 XHTTP_PATH=""
 UUID=""
