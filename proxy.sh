@@ -457,7 +457,7 @@ probe_target() {
 
     grep -q 'New, TLSv1.3' <<<"${out}" || return 1
     grep -qi 'ALPN protocol:[[:space:]]*h2' <<<"${out}" || return 1
-    grep -qi 'Server Temp Key:[[:space:]]*X25519' <<<"${out}" || return 1
+    grep -qiE 'Server Temp Key:[[:space:]]*X25519|Negotiated TLS1.3 group:[[:space:]]*X25519' <<<"${out}" || return 1
     grep -qiE 'Verification: OK|Verify return code: 0' <<<"${out}" || return 1
 
     elapsed=$(( (end - start) / 1000000 ))
