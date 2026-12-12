@@ -101,20 +101,24 @@ fi
 #  执行区
 # ==============================================================================
 echo "--------------------------------------------------"
-echo "最终将执行: bash ./debi.sh ${FINAL_ARGS[*]}"
+echo "将启动系统安装脚本（不显示参数或密码）。"
 echo "--------------------------------------------------"
 echo "将在 5 秒后开始执行 DD 安装，按 Ctrl+C 取消..."
 sleep 5
 
-# 下载底层脚本
+# 每次写入独立的临时目录。下载失败时绝不执行工作目录中的旧文件。
+download_dir=$(mktemp -d) || exit 1
+trap 'rm -rf -- "$download_dir"' EXIT
+installer="$download_dir/debi.sh"
+
 echo "INFO: 正在下载底层安装脚本 (debi.sh)..."
-curl -fLO https://raw.githubusercontent.com/bohanyang/debi/master/debi.sh
-if [ ! -f "debi.sh" ]; then
-    echo "ERROR: 下载 debootstrap 脚本 (debi.sh) 失败。"
+if ! curl --fail --silent --show-error --location \
+    --proto '=https' --proto-redir '=https' \
+    --output "$installer" https://raw.githubusercontent.com/bohanyang/debi/master/debi.sh ||
+    [ ! -s "$installer" ] || ! bash -n "$installer"; then
+    echo "ERROR: 下载或校验安装脚本失败，未执行安装。"
     exit 1
 fi
 
-# 强制使用 bash 执行
 echo "INFO: 下载完成，强制使用 bash 解释器执行安装..."
-bash ./debi.sh "${FINAL_ARGS[@]}" && \
-shutdown -r now
+bash "$installer" "${FINAL_ARGS[@]}" && shutdown -r now
